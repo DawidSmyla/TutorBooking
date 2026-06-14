@@ -1,0 +1,43 @@
+@model AdminReservationEditViewModel
+<form asp-controller="AdminReservations" asp-action="Edit" asp-route-id="@Model.Id" method="post" class="form" data-validate>
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="ServiceId" />
+    <input type="hidden" asp-for="CurrentAvailabilityId" />
+
+    <h2>Edytuj rezerwację</h2>
+    <p class="muted">@Model.ReservationLabel</p>
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+    <label asp-for="SelectedAvailabilityId">Przełóż na termin</label>
+    <select asp-for="SelectedAvailabilityId" asp-items="Model.AvailableSlots"></select>
+    <span asp-validation-for="SelectedAvailabilityId" class="field-validation"></span>
+
+    <label>Zmiana statusu</label>
+    <div class="radio-grid status-radio-grid" data-requires-reject-note>
+        @foreach (var status in Enum.GetValues<ReservationStatus>())
+        {
+            var label = status switch
+            {
+                ReservationStatus.Pending => "Oczekująca",
+                ReservationStatus.Approved => "Zatwierdzona",
+                ReservationStatus.Rejected => "Odrzucona",
+                ReservationStatus.Cancelled => "Anulowana",
+                _ => status.ToString()
+            };
+            <label class="radio-pill status-@status.ToString().ToLower()">
+                <input type="radio" asp-for="DesiredStatus" value="@status" />
+                <span>@label</span>
+            </label>
+        }
+    </div>
+
+    <label asp-for="Notes">Notatka</label>
+    <textarea asp-for="Notes" maxlength="500" data-admin-reservation-note></textarea>
+    <span asp-validation-for="Notes" class="field-validation"></span>
+
+    <div class="modal-actions">
+        <button class="btn-primary" type="submit">Zapisz zmiany</button>
+        <button class="btn-secondary" type="button" data-modal-close>Zamknij</button>
+    </div>
+</form>

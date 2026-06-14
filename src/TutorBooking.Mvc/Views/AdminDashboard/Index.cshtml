@@ -1,0 +1,56 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Panel administratora";
+    string StatusText(ReservationStatus status) => status switch
+    {
+        ReservationStatus.Pending => "Oczekująca",
+        ReservationStatus.Approved => "Zatwierdzona",
+        ReservationStatus.Rejected => "Odrzucona",
+        ReservationStatus.Cancelled => "Anulowana",
+        _ => status.ToString()
+    };
+}
+<section class="content-card">
+    <p class="eyebrow">Panel administratora</p>
+    <h1>Panel administratora</h1>
+
+    <div class="stat-grid">
+        <a class="stat-card stat-link" href="/Admin/Reservations"><strong>@Model.TotalReservations</strong><span>wszystkie rezerwacje</span></a>
+        <a class="stat-card stat-link" href="/Admin/Reservations?status=Pending"><strong>@Model.PendingReservations</strong><span>oczekujące</span></a>
+        <a class="stat-card stat-link" href="/Admin/Reservations?status=Approved"><strong>@Model.ApprovedReservations</strong><span>zatwierdzone</span></a>
+        <a class="stat-card stat-link" href="/Admin/Terms"><strong>@Model.FreeSlots</strong><span>wolne terminy</span></a>
+        <a class="stat-card stat-link" href="/Admin/Services?active=true"><strong>@Model.ActiveServices</strong><span>aktywne usługi</span></a>
+        <div class="stat-card stat-link passive"><strong>@Model.CurrentMonthRevenue.ToString("0.00") zł</strong><span>przychód miesiąca</span></div>
+    </div>
+
+    <div class="section-header inline">
+        <h2>Ostatnie rezerwacje</h2>
+        <a class="btn-secondary" asp-controller="AdminReservations" asp-action="Index">Zobacz wszystkie</a>
+    </div>
+
+    <div class="responsive-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Użytkownik</th>
+                    <th>Usługa</th>
+                    <th>Termin</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.LatestReservations)
+                {
+                    <tr>
+                        <td>@r.Id</td>
+                        <td>@r.UserEmail</td>
+                        <td>@r.ServiceName</td>
+                        <td>@r.StartAt.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td><span class="status status-@r.Status.ToString().ToLower()">@StatusText(r.Status)</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

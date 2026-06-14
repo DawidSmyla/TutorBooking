@@ -1,0 +1,29 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Logowanie";
+}
+<section class="auth-card">
+    <h1>Logowanie</h1>
+    <form asp-action="Login" method="post" class="form" data-validate>
+        <input type="hidden" asp-for="ReturnUrl" />
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <label asp-for="Email">E-mail</label>
+        <input asp-for="Email" autocomplete="username" />
+        <span asp-validation-for="Email" class="field-validation"></span>
+
+        <label asp-for="Password">Hasło</label>
+        <input asp-for="Password" autocomplete="current-password" />
+        <span asp-validation-for="Password" class="field-validation"></span>
+
+        <label class="checkbox-line">
+            <input asp-for="RememberMe" />
+            <span>Zapamiętaj mnie</span>
+        </label>
+
+        <button class="btn-primary full" type="submit">Zaloguj</button>
+    </form>
+    <p class="muted">Nie masz konta? <a class="auth-link" asp-action="Register">Zarejestruj się</a>.</p>
+</section>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,47 @@
+@model AdminCreateReservationViewModel
+@{
+    ViewData["Title"] = "Dodaj rezerwację";
+}
+
+<section class="content-card narrow">
+    <div class="section-header">
+        <p class="eyebrow">Administrator</p>
+        <h1>Dodaj rezerwację dla użytkownika</h1>
+        <p class="muted">Rezerwacja dodana przez administratora otrzyma od razu status „Zatwierdzona”.</p>
+    </div>
+
+    <form asp-action="Create" method="post" class="form" data-validate>
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <label asp-for="UserId">Użytkownik</label>
+        <select asp-for="UserId" asp-items="Model.Users">
+            <option value="">Wybierz użytkownika</option>
+        </select>
+        <span asp-validation-for="UserId" class="field-validation"></span>
+
+        <label asp-for="ServiceId">Usługa</label>
+        <select asp-for="ServiceId" asp-items="Model.Services" data-admin-service-select>
+            <option value="">Wybierz usługę</option>
+        </select>
+        <span asp-validation-for="ServiceId" class="field-validation"></span>
+
+        <label asp-for="SelectedAvailabilityId">Dostępny termin</label>
+        <select asp-for="SelectedAvailabilityId" asp-items="Model.AvailableSlots" data-admin-slot-select>
+            <option value="">Najpierw wybierz usługę</option>
+        </select>
+        <span asp-validation-for="SelectedAvailabilityId" class="field-validation"></span>
+
+        <label asp-for="Notes">Notatka</label>
+        <textarea asp-for="Notes" maxlength="500" placeholder="Opcjonalna notatka widoczna przy rezerwacji"></textarea>
+        <span asp-validation-for="Notes" class="field-validation"></span>
+
+        <div class="button-row">
+            <button class="btn-primary" type="submit">Dodaj rezerwację</button>
+            <a class="btn-secondary" asp-action="Index">Wróć</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

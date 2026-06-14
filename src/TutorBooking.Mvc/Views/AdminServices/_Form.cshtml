@@ -1,0 +1,52 @@
+@model AdminServiceFormViewModel
+<form method="post" class="form" data-validate>
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+    <label asp-for="Name">Nazwa</label>
+    <input asp-for="Name" maxlength="120" />
+    <span asp-validation-for="Name" class="field-validation"></span>
+
+    <label asp-for="Description">Opis</label>
+    <textarea asp-for="Description" maxlength="1200"></textarea>
+    <span asp-validation-for="Description" class="field-validation"></span>
+
+    <label asp-for="Price">Cena</label>
+    <input asp-for="Price" type="number" min="1" step="0.01" />
+    <span asp-validation-for="Price" class="field-validation"></span>
+
+    <label asp-for="DurationMinutes">Czas trwania w minutach</label>
+    <input asp-for="DurationMinutes" type="number" min="15" max="240" step="15" />
+    <span asp-validation-for="DurationMinutes" class="field-validation"></span>
+
+    <label asp-for="TutorId">Korepetytor</label>
+    <select asp-for="TutorId" asp-items="Model.Tutors">
+        <option value="">-- wybierz --</option>
+    </select>
+    <span asp-validation-for="TutorId" class="field-validation"></span>
+
+    <label asp-for="SubjectId">Przedmiot</label>
+    <select asp-for="SubjectId" asp-items="Model.Subjects">
+        <option value="">-- wybierz --</option>
+    </select>
+    <span asp-validation-for="SubjectId" class="field-validation"></span>
+
+    <label class="checkbox-line @(Model.IsActiveBlocked ? "disabled-line" : "")">
+        <input asp-for="IsActive" disabled="@Model.IsActiveBlocked" />
+        @if (Model.IsActiveBlocked)
+        {
+            <input type="hidden" name="IsActive" value="false" />
+        }
+        <span>Aktywna</span>
+        @if (Model.IsActiveBlocked)
+        {
+            <span class="hint" title="@Model.ActiveBlockedReason">?</span>
+        }
+    </label>
+    <span asp-validation-for="IsActive" class="field-validation"></span>
+
+    <div class="button-row">
+        <button class="btn-primary" type="submit">Zapisz</button>
+        <a class="btn-secondary" asp-action="Index">Wróć</a>
+    </div>
+</form>

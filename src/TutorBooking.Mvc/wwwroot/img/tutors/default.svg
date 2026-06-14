@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+<defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#475569"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs>
+<rect width="240" height="240" rx="42" fill="#151922"/>
+<circle cx="120" cy="92" r="52" fill="url(#g)"/>
+<path d="M40 224c14-50 45-76 80-76s66 26 80 76" fill="url(#g)" opacity=".92"/>
+<text x="120" y="107" text-anchor="middle" font-family="Segoe UI,Arial" font-size="44" font-weight="800" fill="white">TB</text>
+</svg>

@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = "Kalendarz terminów";
+}
+<section class="content-card">
+    <div class="section-header inline">
+        <div>
+            <p class="eyebrow">Kalendarz</p>
+            <h1>Terminy korepetytorów</h1>
+        </div>
+        <a class="btn-primary" asp-controller="AdminAvailabilities" asp-action="Create">Dodaj termin</a>
+    </div>
+
+    <div class="calendar-board" data-calendar-url="/api/admin/calendar">
+        <p class="muted">Ładowanie kalendarza...</p>
+    </div>
+</section>

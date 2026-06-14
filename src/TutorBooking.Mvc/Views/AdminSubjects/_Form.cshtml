@@ -1,0 +1,79 @@
+@model AdminSubjectFormViewModel
+<form method="post" class="form" data-validate data-hidden-confirm="przedmiot" data-hidden-name-source="#Name">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+    <label asp-for="Name">Nazwa</label>
+    <input asp-for="Name" maxlength="80" />
+    <span asp-validation-for="Name" class="field-validation"></span>
+
+    <label>Symbol</label>
+    <div class="symbol-choice" data-symbol-editor data-upload-url="@Url.Action("UploadSymbol", "AdminSubjects")">
+        <div class="segmented-switch symbol-switch">
+            <label>
+                <input type="radio" asp-for="SymbolType" value="emoji" checked='@(Model.SymbolType != "image")' />
+                <span>Emoji/tekst</span>
+            </label>
+            <label>
+                <input type="radio" asp-for="SymbolType" value="image" checked='@(Model.SymbolType == "image")' />
+                <span>Obrazek</span>
+            </label>
+        </div>
+
+        <label class="sub-label" asp-for="IconCss">Emoji/tekst</label>
+        <input asp-for="IconCss" maxlength="80" placeholder="np. ⚛, ∑, 🌍 albo PL" />
+        <span asp-validation-for="IconCss" class="field-validation"></span>
+
+        <input asp-for="SymbolImagePath" type="hidden" />
+        <label class="sub-label">Wybór pliku</label>
+        <div class="upload-row">
+            <label class="file-picker">
+                <input type="file" accept=".png,.jpg,.jpeg,.svg,.ico,image/png,image/jpeg,image/svg+xml,image/x-icon" data-symbol-file />
+                <span class="file-name" data-file-name>Nie wybrano pliku</span>
+                <span class="file-button">Wybierz plik</span>
+            </label>
+            <button class="btn-secondary" type="button" data-symbol-upload>Prześlij obrazek</button>
+        </div>
+        <small class="muted">Po przesłaniu obrazka formularz automatycznie przełączy symbol na obrazek i zapisze ścieżkę.</small>
+    </div>
+
+    <label asp-for="Description">Opis krótki</label>
+    <textarea asp-for="Description" maxlength="500" data-maxlength-live="500"></textarea>
+    <span asp-validation-for="Description" class="field-validation"></span>
+
+    <label asp-for="LongDescription">Opis długi (na landing page)</label>
+    <textarea asp-for="LongDescription" maxlength="1200" data-maxlength-live="1200"></textarea>
+    <span asp-validation-for="LongDescription" class="field-validation"></span>
+
+    <label class="checkbox-line">
+        <input asp-for="IsHidden" data-hidden-checkbox />
+        <span>Ukryty</span>
+    </label>
+
+    <div class="button-row">
+        <button class="btn-primary" type="submit">Zapisz</button>
+        <a class="btn-secondary" asp-action="Index">Wróć</a>
+    </div>
+</form>
+
+@if (Model.Id > 0)
+{
+    <hr class="soft-separator" />
+    <div class="danger-zone">
+        <h2>Trwałe usunięcie</h2>
+        <p class="muted">Ta operacja bezpowrotnie usuwa przedmiot z bazy. Jej użycie jest możliwe wyłącznie jeśli przedmiot nie jest powiązany z żadnymi usługami ani terminami.</p>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="inline-form">
+            @if (Model.CanDelete)
+            {
+                <button class="btn-danger" type="submit" data-confirm-delete>Usuń</button>
+            }
+            else
+            {
+                <span title="@Model.DeleteBlockedReason">
+                    <button class="btn-danger is-disabled" type="button" disabled>Usuń</button>
+                </span>
+            }
+        </form>
+    </div>
+}

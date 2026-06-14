@@ -1,0 +1,56 @@
+@{
+    var title = ViewData["Title"] as string ?? "TutorBooking";
+    var liveRefresh = ViewData["LiveRefresh"] is bool b && b;
+}
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@title - TutorBooking</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body data-live-refresh="@(liveRefresh ? "true" : "false")" class="@(User.Identity?.IsAuthenticated == true ? "has-sidebar" : "")">
+    <header class="topbar">
+        <div class="topbar-left">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <button class="hamburger" type="button" aria-label="Pokaż lub ukryj menu" data-sidebar-toggle>
+                    <span></span><span></span><span></span>
+                </button>
+            }
+            <a class="brand" href="/Home">
+                <span class="brand-mark">TB</span>
+                <span>TutorBooking</span>
+            </a>
+        </div>
+        <partial name="_LoginPartial" />
+    </header>
+
+    <partial name="_Sidebar" />
+
+    <main class="page-shell @(User.Identity?.IsAuthenticated == true ? "with-sidebar" : "")">
+        <partial name="_FlashMessages" />
+        @RenderBody()
+    </main>
+
+    <footer class="footer">
+        <span>© @DateTime.Now.Year TutorBooking | Dawid Smyła</span>
+    </footer>
+
+    <div id="app-modal" class="modal-layer" aria-hidden="true">
+        <div class="modal-backdrop" data-modal-close></div>
+        <section class="modal-card" role="dialog" aria-modal="true" aria-label="Szczegóły">
+            <button class="modal-close" type="button" data-modal-close>×</button>
+            <div id="modal-content"></div>
+        </section>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@@10.0.0/dist/browser/signalr.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/realtime.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,13 @@
+@model Service
+@{
+    ViewData["Title"] = "Usuń usługę";
+}
+<section class="content-card narrow">
+    <p class="eyebrow">Administrator</p>
+    <h1>Usuń usługę</h1>
+    <p>Czy na pewno chcesz usunąć lub dezaktywować usługę <strong>@Model.Name</strong>?</p>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="button-row">
+        <button class="btn-danger" type="submit">Tak, usuń/dezaktywuj</button>
+        <a class="btn-secondary" asp-action="Index">Anuluj</a>
+    </form>
+</section>

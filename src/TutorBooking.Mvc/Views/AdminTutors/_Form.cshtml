@@ -1,0 +1,89 @@
+@model AdminTutorFormViewModel
+<form method="post" class="form" data-validate data-hidden-confirm="korepetytor" data-hidden-name-source="#FullName">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+    <label asp-for="FullName">Imię i nazwisko</label>
+    <input asp-for="FullName" maxlength="120" />
+    <span asp-validation-for="FullName" class="field-validation"></span>
+
+    <label>Zdjęcie korepetytora</label>
+    <div class="photo-upload-editor" data-tutor-photo-editor data-upload-url="@Url.Action("UploadPhoto", "AdminTutors")">
+        <div class="upload-row">
+            <label class="file-picker">
+                <input type="file" accept=".png,.jpg,.jpeg,.svg,.webp,image/png,image/jpeg,image/svg+xml,image/webp" data-tutor-photo-file />
+                <span class="file-name" data-file-name>Nie wybrano pliku</span>
+                <span class="file-button">Wybierz plik</span>
+            </label>
+            <button class="btn-secondary" type="button" data-tutor-photo-upload>Prześlij zdjęcie</button>
+        </div>
+        <small class="muted">Po zatwierdzeniu podglądu formularz zapisze ścieżkę do zdjęcia w katalogu /img/tutors/.</small>
+
+        <details class="advanced-photo-url">
+            <summary>Zaawansowane</summary>
+            <label asp-for="PhotoUrl">Adres zdjęcia / pliku SVG</label>
+            <input asp-for="PhotoUrl" maxlength="500" />
+            <span asp-validation-for="PhotoUrl" class="field-validation"></span>
+        </details>
+    </div>
+
+    <label asp-for="Bio">Opis krótki</label>
+    <textarea asp-for="Bio" maxlength="250" data-maxlength-live="250"></textarea>
+    <span asp-validation-for="Bio" class="field-validation"></span>
+
+    <label asp-for="LongBio">Opis długi (na landing page)</label>
+    <textarea asp-for="LongBio" maxlength="380" data-maxlength-live="380"></textarea>
+    <span asp-validation-for="LongBio" class="field-validation"></span>
+
+    <label asp-for="Email">E-mail</label>
+    <input asp-for="Email" maxlength="256" data-email-live />
+    <span asp-validation-for="Email" class="field-validation"></span>
+
+    <label asp-for="HourlyRate">Stawka godzinowa (PLN)</label>
+    <input asp-for="HourlyRate" type="number" min="0" max="1000" step="0.01" />
+    <span asp-validation-for="HourlyRate" class="field-validation"></span>
+
+    <label>Przedmioty</label>
+    <div class="check-grid">
+        @foreach (var subject in Model.Subjects)
+        {
+            <label class="checkbox-line">
+                <input type="checkbox" name="SelectedSubjectIds" value="@subject.Value" checked="@subject.Selected" />
+                <span>@subject.Text</span>
+            </label>
+        }
+    </div>
+    <span asp-validation-for="SelectedSubjectIds" class="field-validation"></span>
+
+    <label class="checkbox-line">
+        <input asp-for="IsHidden" data-hidden-checkbox />
+        <span>Ukryty</span>
+    </label>
+
+    <div class="button-row">
+        <button class="btn-primary" type="submit">Zapisz</button>
+        <a class="btn-secondary" asp-action="Index">Wróć</a>
+    </div>
+</form>
+
+@if (Model.Id > 0)
+{
+    <hr class="soft-separator" />
+    <div class="danger-zone">
+        <h2>Trwałe usunięcie</h2>
+        <p class="muted">Ta operacja bezpowrotnie usuwa korepetytora z bazy. Jej użycie jest możliwe wyłącznie jeśli korepetytor nie jest powiązany z żadnymi przedmiotami ani terminami.</p>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="inline-form">
+            @if (Model.CanDelete)
+            {
+                <button class="btn-danger" type="submit" data-confirm-delete>Usuń</button>
+            }
+            else
+            {
+                <span title="@Model.DeleteBlockedReason">
+                    <button class="btn-danger is-disabled" type="button" disabled>Usuń</button>
+                </span>
+            }
+        </form>
+    </div>
+}

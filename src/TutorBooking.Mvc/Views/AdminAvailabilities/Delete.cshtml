@@ -1,0 +1,13 @@
+@model TutorAvailability
+@{
+    ViewData["Title"] = "Usuń termin";
+}
+<section class="content-card narrow">
+    <p class="eyebrow">Administrator</p>
+    <h1>Usuń termin</h1>
+    <p>Czy na pewno chcesz usunąć lub dezaktywować termin <strong>@Model.StartAt.ToString("dd.MM.yyyy HH:mm")</strong> dla usługi <strong>@Model.Service.Name</strong>?</p>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="button-row">
+        <button class="btn-danger" type="submit">Tak, usuń/dezaktywuj</button>
+        <a class="btn-secondary" asp-action="Index">Anuluj</a>
+    </form>
+</section>

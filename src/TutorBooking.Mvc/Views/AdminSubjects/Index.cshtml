@@ -1,0 +1,72 @@
+@model List<Subject>
+@{
+    ViewData["Title"] = "Przedmioty";
+}
+<section class="content-card">
+    <div class="section-header inline">
+        <div>
+            <p class="eyebrow">Administrator</p>
+            <h1>Przedmioty</h1>
+        </div>
+        <a class="btn-primary" asp-action="Create">Dodaj przedmiot</a>
+    </div>
+
+    <div class="responsive-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Kolejność</th>
+                    <th>Symbol</th>
+                    <th>Nazwa</th>
+                    <th>Status</th>
+                    <th>Korepetytorzy</th>
+                    <th class="actions-header">Akcje</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (var i = 0; i < Model.Count; i++)
+                {
+                    var s = Model[i];
+                    <tr class="@(s.IsHidden ? "row-muted" : "")">
+                        <td>
+                            <div class="order-controls">
+                                <form asp-action="Move" asp-route-id="@s.Id" method="post">
+                                    <input type="hidden" name="direction" value="up" />
+                                    <button class="icon-button" type="submit" title="Przesuń wyżej" disabled="@(i == 0)">▲</button>
+                                </form>
+                                <form asp-action="Move" asp-route-id="@s.Id" method="post">
+                                    <input type="hidden" name="direction" value="down" />
+                                    <button class="icon-button" type="submit" title="Przesuń niżej" disabled="@(i == Model.Count - 1)">▼</button>
+                                </form>
+                            </div>
+                        </td>
+                        <td>
+                            @if (s.SymbolType == "image" && !string.IsNullOrWhiteSpace(s.SymbolImagePath))
+                            {
+                                <span class="subject-symbol-preview"><img src="@s.SymbolImagePath" alt="@s.Name" /></span>
+                            }
+                            else
+                            {
+                                <span class="big-emoji">@s.IconCss</span>
+                            }
+                        </td>
+                        <td>@s.Name</td>
+                        <td><span class="status @(s.IsHidden ? "status-cancelled" : "status-approved")">@(s.IsHidden ? "Ukryty" : "Widoczny")</span></td>
+                        <td>@string.Join(", ", s.TutorSubjects.Where(ts => !ts.Tutor.IsHidden).Select(ts => ts.Tutor.FullName))</td>
+                        <td class="actions-cell">
+                            <div class="table-actions">
+                                <div class="inline-actions">
+                                    <a class="btn-secondary" asp-action="Edit" asp-route-id="@s.Id">Edytuj</a>
+                                </div>
+                                <button class="action-menu-toggle" type="button" data-action-menu-toggle aria-label="Pokaż akcje">⋮</button>
+                                <div class="action-menu">
+                                    <a asp-action="Edit" asp-route-id="@s.Id">Edytuj</a>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

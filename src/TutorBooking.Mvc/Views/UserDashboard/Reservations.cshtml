@@ -1,0 +1,85 @@
+@model List<ReservationListItemViewModel>
+@{
+    ViewData["Title"] = "Moje rezerwacje";
+    string StatusText(ReservationStatus status) => status switch
+    {
+        ReservationStatus.Pending => "Oczekująca",
+        ReservationStatus.Approved => "Zatwierdzona",
+        ReservationStatus.Rejected => "Odrzucona",
+        ReservationStatus.Cancelled => "Anulowana",
+        _ => status.ToString()
+    };
+}
+<section class="content-card">
+    <div class="section-header inline">
+        <div>
+            <p class="eyebrow">Rezerwacje</p>
+            <h1>Moje rezerwacje</h1>
+        </div>
+        <div class="button-row">
+            <a class="btn-secondary" href="/Services">Nowa rezerwacja</a>
+            <a class="btn-secondary" href="/UserDashboard/ExportCsv">Eksport CSV</a>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <p class="empty-state">Nie masz jeszcze żadnych rezerwacji.</p>
+    }
+    else
+    {
+        <div class="responsive-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Usługa</th>
+                        <th>Korepetytor</th>
+                        <th>Termin</th>
+                        <th>Status</th>
+                        <th>Notatka</th>
+                        <th class="actions-header">Akcje</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model)
+                    {
+                        <tr>
+                            <td>@r.ServiceName<br /><span class="muted">@r.SubjectName</span></td>
+                            <td>@r.TutorName</td>
+                            <td>@r.StartAt.ToString("dd.MM.yyyy HH:mm")–@r.EndAt.ToString("HH:mm")</td>
+                            <td><span class="status status-@r.Status.ToString().ToLower()">@StatusText(r.Status)</span></td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(r.Notes))
+                                {
+                                    var preview = r.Notes.Length > 150 ? r.Notes.Substring(0, 150) + "..." : r.Notes;
+                                    <button class="note-hint" type="button" title="@preview" data-note-full="@r.Notes">Notatka</button>
+                                }
+                                else
+                                {
+                                    <span class="muted">—</span>
+                                }
+                            </td>
+                            <td class="actions-cell">
+                                @if (r.Status != ReservationStatus.Cancelled && r.Status != ReservationStatus.Rejected)
+                                {
+                                    <div class="table-actions">
+                                        <div class="inline-actions">
+                                            <a class="btn-secondary" href="/UserDashboard/Edit/@r.Id">Przełóż</a>
+                                            <button class="btn-danger" type="button" data-confirm-cancel data-form-id="cancel-@r.Id">Anuluj</button>
+                                        </div>
+                                        <button class="action-menu-toggle" type="button" data-action-menu-toggle aria-label="Pokaż akcje">⋮</button>
+                                        <div class="action-menu">
+                                            <a href="/UserDashboard/Edit/@r.Id">Przełóż</a>
+                                            <button class="danger" type="button" data-confirm-cancel data-form-id="cancel-@r.Id">Anuluj</button>
+                                        </div>
+                                        <form id="cancel-@r.Id" action="/UserDashboard/Cancel/@r.Id" method="post" class="hidden-form">@Html.AntiForgeryToken()</form>
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

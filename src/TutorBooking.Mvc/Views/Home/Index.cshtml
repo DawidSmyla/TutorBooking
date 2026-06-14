@@ -1,0 +1,85 @@
+@using TutorBooking.Mvc.Models
+@{
+    ViewData["Title"] = "Korepetycje online";
+    var subjects = ViewBag.Subjects as List<Subject> ?? new();
+    var tutors = ViewBag.Tutors as List<Tutor> ?? new();
+}
+<section class="hero">
+    <div class="hero-content">
+        <p class="eyebrow">Korepetycje online • szybka rezerwacja • sprawdzeni prowadzący</p>
+        <h1>Znajdź korepetytora, wybierz termin i ucz się wygodnie z domu.</h1>
+        <p class="hero-lead">Platforma do rezerwacji zajęć z matematyki, fizyki, chemii, biologii oraz języków obcych.</p>
+        <div class="hero-actions">
+            <a class="btn-primary" href="#subjects">Przeglądaj usługi</a>
+            <a class="btn-secondary" href="#tutors">Poznaj korepetytorów</a>
+        </div>
+    </div>
+    <div class="hero-panel">
+        <div class="metric"><strong>@subjects.Count</strong><span>przedmiotów</span></div>
+        <div class="metric"><strong>@tutors.Count</strong><span>korepetytorów</span></div>
+        <div class="metric"><strong>24/7</strong><span>rezerwacje online</span></div>
+    </div>
+</section>
+
+<section class="section" id="subjects">
+    <div class="section-header">
+        <p class="eyebrow">Przedmioty</p>
+        <h2>Wybierz obszar nauki</h2>
+    </div>
+    <div class="subject-grid">
+        @foreach (var subject in subjects)
+        {
+            <article class="subject-card">
+                @if (subject.SymbolType == "image" && !string.IsNullOrWhiteSpace(subject.SymbolImagePath))
+                {
+                    <div class="subject-icon is-image"><img src="@subject.SymbolImagePath" alt="@subject.Name" /></div>
+                }
+                else
+                {
+                    <div class="subject-icon">@subject.IconCss</div>
+                }
+                <h3>@subject.Name</h3>
+                <p>@subject.LongDescription</p>
+                <div class="hover-panel">
+                    <strong>Korepetytorzy:</strong>
+                    <ul>
+                        @foreach (var tutorSubject in subject.TutorSubjects.Where(ts => !ts.Tutor.IsHidden && ts.Tutor.IsActive).Take(5))
+                        {
+                            <li>@tutorSubject.Tutor.FullName</li>
+                        }
+                    </ul>
+                </div>
+            </article>
+        }
+    </div>
+</section>
+
+<section class="section" id="tutors">
+    <div class="section-header">
+        <p class="eyebrow">Zespół</p>
+        <h2>Korepetytorzy</h2>
+    </div>
+    <div class="tutor-grid">
+        @foreach (var tutor in tutors)
+        {
+            <article class="tutor-flip-card">
+                <div class="tutor-card-inner">
+                    <div class="tutor-card-face tutor-card-front">
+                        <img src="@tutor.PhotoUrl" alt="@tutor.FullName" />
+                        <h3>@tutor.FullName</h3>
+                        <div class="tag-row centered">
+                            @foreach (var subject in tutor.TutorSubjects.Where(ts => !ts.Subject.IsHidden).Select(ts => ts.Subject.Name))
+                            {
+                                <span>@subject</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="tutor-card-face tutor-card-back">
+                        <h3>@tutor.FullName</h3>
+                        <p>@tutor.LongBio</p>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+</section>

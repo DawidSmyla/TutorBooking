@@ -1,0 +1,31 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Rejestracja";
+}
+<section class="auth-card">
+    <h1>Załóż konto</h1>
+    <form asp-action="Register" method="post" class="form" data-validate data-register-form novalidate>
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <label asp-for="FullName">Imię i nazwisko</label>
+        <input asp-for="FullName" autocomplete="name" minlength="3" maxlength="100" />
+        <span asp-validation-for="FullName" class="field-validation"></span>
+
+        <label asp-for="Email">E-mail</label>
+        <input asp-for="Email" autocomplete="email" data-register-email />
+        <span asp-validation-for="Email" class="field-validation"></span>
+
+        <label asp-for="Password">Hasło</label>
+        <input asp-for="Password" autocomplete="new-password" data-register-password />
+        <span asp-validation-for="Password" class="field-validation"></span>
+
+        <label asp-for="ConfirmPassword">Powtórz hasło</label>
+        <input asp-for="ConfirmPassword" autocomplete="new-password" data-register-confirm />
+        <span asp-validation-for="ConfirmPassword" class="field-validation"></span>
+
+        <button class="btn-primary full" type="submit">Utwórz konto</button>
+    </form>
+</section>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

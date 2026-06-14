@@ -1,0 +1,105 @@
+@model ServiceBrowseViewModel
+@{
+    ViewData["Title"] = "Usługi";
+}
+<section class="content-card">
+    <div class="section-header inline">
+        <div>
+            <p class="eyebrow">Oferta</p>
+            <h1>Usługi i korepetytorzy</h1>
+        </div>
+        <div class="segmented-switch">
+            <a class="@(Model.ViewMode == "grid" ? "active" : "")" asp-action="Index" asp-route-viewMode="grid" asp-route-search="@Model.Search" asp-route-subjectId="@Model.SubjectId" asp-route-tutorId="@Model.TutorId">Widok siatki</a>
+            <a class="@(Model.ViewMode == "list" ? "active" : "")" asp-action="Index" asp-route-viewMode="list" asp-route-search="@Model.Search" asp-route-subjectId="@Model.SubjectId" asp-route-tutorId="@Model.TutorId">Widok listy</a>
+        </div>
+    </div>
+
+    <form method="get" class="filters" data-auto-filter>
+        <input type="hidden" name="viewMode" value="@Model.ViewMode" />
+        <input name="search" value="@Model.Search" placeholder="Szukaj po nazwie, korepetytorze, przedmiocie..." />
+        <select name="subjectId" asp-items="Model.Subjects">
+            <option value="">Wszystkie przedmioty</option>
+        </select>
+        <select name="tutorId" asp-items="Model.Tutors">
+            <option value="">Wszyscy korepetytorzy</option>
+        </select>
+        @if (Model.ViewMode == "list")
+        {
+            <select name="sort">
+                <option value="">Sortowanie domyślne</option>
+                <option value="price_asc" selected='@(Model.Sort == "price_asc")'>Cena rosnąco</option>
+                <option value="price_desc" selected='@(Model.Sort == "price_desc")'>Cena malejąco</option>
+                <option value="name_desc" selected='@(Model.Sort == "name_desc")'>Nazwa Z–A</option>
+                <option value="duration" selected='@(Model.Sort == "duration")'>Czas trwania</option>
+            </select>
+        }
+    </form>
+
+    <div data-filter-results>
+    @if (!Model.Items.Any())
+    {
+        <p class="empty-state">Brak wyników dla podanych filtrów.</p>
+    }
+    else if (Model.ViewMode == "grid")
+    {
+        <div class="service-grid fixed-grid">
+            @foreach (var item in Model.Items)
+            {
+                <article class="service-card hoverable" data-modal-url="@Url.Action("Details", "Services", new { id = item.Id })">
+                    <img src="@item.TutorPhotoUrl" alt="@item.TutorName" />
+                    <div class="service-card-body">
+                        <span class="badge">@item.SubjectName</span>
+                        <h3>@item.TutorName</h3>
+                        <p>@item.Name</p>
+                        <div class="hover-details">
+                            <p>@item.Description</p>
+                            <strong>@item.Price.ToString("0.00") zł / @item.DurationMinutes min</strong>
+                            <span>Dostępne terminy: @item.AvailableSlots</span>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="responsive-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Przedmiot</th>
+                        <th>Usługa</th>
+                        <th>Korepetytor</th>
+                        <th>Cena</th>
+                        <th>Terminy</th>
+                        <th class="actions-header">Akcje</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>@item.SubjectName</td>
+                            <td>@item.Name</td>
+                            <td>@item.TutorName</td>
+                            <td>@item.Price.ToString("0.00") zł</td>
+                            <td>@item.AvailableSlots</td>
+                            <td class="actions-cell">
+                                <div class="table-actions">
+                                    <div class="inline-actions">
+                                        <button class="btn-secondary" type="button" data-modal-url="@Url.Action("Details", "Services", new { id = item.Id })">Szczegóły</button>
+                                    </div>
+                                    <button class="action-menu-toggle" type="button" data-action-menu-toggle aria-label="Pokaż akcje">⋮</button>
+                                    <div class="action-menu">
+                                        <button type="button" data-modal-url="@Url.Action("Details", "Services", new { id = item.Id })">Szczegóły</button>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    </div>
+</section>

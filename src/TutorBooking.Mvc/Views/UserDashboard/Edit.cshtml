@@ -1,0 +1,34 @@
+@model ReservationEditViewModel
+@{
+    ViewData["Title"] = "Edycja rezerwacji";
+}
+<section class="content-card narrow">
+    <p class="eyebrow">Edycja rezerwacji</p>
+    <h1>@Model.ServiceName</h1>
+    <p class="muted">Obecny termin: @Model.CurrentDateLabel</p>
+
+    <form action="/UserDashboard/Edit/@Model.Id" method="post" class="form" data-validate>
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="ServiceId" />
+        <input type="hidden" asp-for="ServiceName" />
+        <input type="hidden" asp-for="CurrentDateLabel" />
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+        <label asp-for="SelectedAvailabilityId">Nowy termin</label>
+        <select asp-for="SelectedAvailabilityId" asp-items="Model.AvailableSlots"></select>
+        <span asp-validation-for="SelectedAvailabilityId" class="field-validation"></span>
+
+        <label asp-for="Notes">Notatka</label>
+        <textarea asp-for="Notes" maxlength="500"></textarea>
+        <span asp-validation-for="Notes" class="field-validation"></span>
+
+        <div class="button-row">
+            <button class="btn-primary" type="submit">Zapisz zmiany</button>
+            <a class="btn-secondary" href="/UserDashboard/Reservations">Anuluj</a>
+        </div>
+    </form>
+</section>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

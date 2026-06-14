@@ -1,0 +1,9 @@
+@model ErrorInfo
+@{
+    ViewData["Title"] = "Błąd";
+}
+<section class="content-card narrow">
+    <h1>Wystąpił błąd</h1>
+    <p>Identyfikator żądania: <code>@Model.RequestId</code></p>
+    <a class="btn-primary" href="/Home">Wróć na stronę główną</a>
+</section>

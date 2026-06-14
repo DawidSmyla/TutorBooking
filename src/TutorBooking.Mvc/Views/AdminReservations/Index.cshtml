@@ -1,0 +1,119 @@
+@model List<Reservation>
+@{
+    ViewData["Title"] = "Rezerwacje administratora";
+    string? selectedStatus = ViewBag.Status as string;
+    string? search = ViewBag.Search as string;
+    string? dateFrom = ViewBag.DateFrom as string;
+    string? dateTo = ViewBag.DateTo as string;
+
+    string StatusText(ReservationStatus status) => status switch
+    {
+        ReservationStatus.Pending => "Oczekująca",
+        ReservationStatus.Approved => "Zatwierdzona",
+        ReservationStatus.Rejected => "Odrzucona",
+        ReservationStatus.Cancelled => "Anulowana",
+        _ => status.ToString()
+    };
+}
+<section class="content-card">
+    <div class="section-header inline">
+        <div>
+            <p class="eyebrow">Administrator</p>
+            <h1>Zarządzanie rezerwacjami</h1>
+        </div>
+        <div class="button-row no-wrap">
+            <a class="btn-primary" asp-action="Create">Dodaj rezerwację</a>
+            <a class="btn-secondary" asp-action="ExportCsv" asp-route-search="@search" asp-route-status="@selectedStatus" asp-route-dateFrom="@dateFrom" asp-route-dateTo="@dateTo" data-export-csv='@Url.Action("ExportCsv", "AdminReservations")'>Eksport CSV</a>
+        </div>
+    </div>
+
+    <form method="get" class="filters reservation-filters" data-auto-filter>
+        <input name="search" value="@search" placeholder="Szukaj po ID, użytkowniku lub usłudze..." />
+        <select name="status" aria-label="Status rezerwacji">
+            <option value="">Wszystkie statusy</option>
+            @foreach (var status in Enum.GetValues<ReservationStatus>())
+            {
+                <option value="@status" selected='@(selectedStatus == status.ToString())'>@StatusText(status)</option>
+            }
+        </select>
+        <input name="dateFrom" type="date" value="@dateFrom" aria-label="Data od" />
+        <input name="dateTo" type="date" value="@dateTo" aria-label="Data do" />
+    </form>
+
+    <div data-filter-results>
+    @if (!Model.Any())
+    {
+        <p class="empty-state">Brak rezerwacji dla wybranych filtrów.</p>
+    }
+    else
+    {
+        <div class="responsive-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Użytkownik</th>
+                        <th>Usługa</th>
+                        <th>Termin</th>
+                        <th>Status</th>
+                        <th>Notatka</th>
+                        <th class="actions-header">Akcje</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model)
+                    {
+                        <tr>
+                            <td>@r.Id</td>
+                            <td>@r.User.FullName<br /><span class="muted">@r.User.Email</span></td>
+                            <td>@r.Service.Name<br /><span class="muted">@r.Service.Subject.Name • @r.Service.Tutor.FullName</span></td>
+                            <td>@r.Availability.StartAt.ToString("dd.MM.yyyy HH:mm")–@r.Availability.EndAt.ToString("HH:mm")</td>
+                            <td><span class="status status-@r.Status.ToString().ToLower()">@StatusText(r.Status)</span></td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(r.Notes))
+                                {
+                                    var preview = r.Notes.Length > 150 ? r.Notes.Substring(0, 150) + "..." : r.Notes;
+                                    <button class="note-hint" type="button" title="@preview" data-note-full="@r.Notes">Notatka</button>
+                                }
+                                else
+                                {
+                                    <span class="muted">—</span>
+                                }
+                            </td>
+                            <td class="actions-cell actions-left">
+                                <div class="table-actions">
+                                    <div class="inline-actions">
+                                        <button class="btn-secondary" type="button" data-modal-url="@Url.Action("Edit", "AdminReservations", new { id = r.Id })">Edytuj</button>
+                                        @if (r.Status == ReservationStatus.Pending)
+                                        {
+                                            <form asp-action="Approve" asp-route-id="@r.Id" method="post">
+                                                <button class="btn-primary" type="submit">Zatwierdź</button>
+                                            </form>
+                                            <form asp-action="Reject" asp-route-id="@r.Id" method="post">
+                                                <button class="btn-danger" type="submit" data-confirm-reject>Odrzuć</button>
+                                            </form>
+                                        }
+                                    </div>
+                                    <button class="action-menu-toggle" type="button" data-action-menu-toggle aria-label="Pokaż akcje">⋮</button>
+                                    <div class="action-menu">
+                                        <button type="button" data-modal-url="@Url.Action("Edit", "AdminReservations", new { id = r.Id })">Edytuj</button>
+                                        @if (r.Status == ReservationStatus.Pending)
+                                        {
+                                            <form asp-action="Approve" asp-route-id="@r.Id" method="post">
+                                                <button type="submit">Zatwierdź</button>
+                                            </form>
+                                            <form asp-action="Reject" asp-route-id="@r.Id" method="post">
+                                                <button class="danger" type="submit" data-confirm-reject>Odrzuć</button>
+                                            </form>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    </div>
+</section>

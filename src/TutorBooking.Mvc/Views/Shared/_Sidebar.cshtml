@@ -1,0 +1,26 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-title">Menu</div>
+
+        @if (User.IsInRole("Admin"))
+        {
+            <a class="@(currentController == "AdminDashboard" ? "active" : "")" asp-controller="AdminDashboard" asp-action="Index">Panel administratora</a>
+            <a class="@(currentController == "AdminSubjects" ? "active" : "")" asp-controller="AdminSubjects" asp-action="Index">Przedmioty</a>
+            <a class="@(currentController == "AdminTutors" ? "active" : "")" asp-controller="AdminTutors" asp-action="Index">Korepetytorzy</a>
+            <a class="@(currentController == "AdminServices" ? "active" : "")" asp-controller="AdminServices" asp-action="Index">Usługi</a>
+            <a class="@(currentController == "AdminAvailabilities" ? "active" : "")" asp-controller="AdminAvailabilities" asp-action="Index">Terminy</a>
+            <a class="@(currentController == "AdminReservations" ? "active" : "")" asp-controller="AdminReservations" asp-action="Index">Rezerwacje</a>
+        }
+        else
+        {
+            <a class="@(currentController == "UserDashboard" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" href="/UserDashboard">Panel użytkownika</a>
+            <a class="@(currentController == "Services" ? "active" : "")" href="/Services">Usługi i korepetytorzy</a>
+            <a class="@(currentController == "UserCalendar" ? "active" : "")" asp-controller="UserCalendar" asp-action="Index">Kalendarz</a>
+            <a class="@(currentController == "UserDashboard" && ViewContext.RouteData.Values["action"]?.ToString() == "Reservations" ? "active" : "")" href="/UserDashboard/Reservations">Moje rezerwacje</a>
+        }
+    </aside>
+}

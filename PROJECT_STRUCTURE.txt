@@ -1,0 +1,126 @@
+TutorBooking.SemesterProject/
+├── src/
+│   └── TutorBooking.Mvc/
+│       ├── Constants/
+│       │   └── AppRoles.cs
+│       ├── Controllers/
+│       │   ├── AccountController.cs
+│       │   ├── AdminAvailabilitiesController.cs
+│       │   ├── AdminDashboardController.cs
+│       │   ├── AdminReservationsController.cs
+│       │   ├── AdminServicesController.cs
+│       │   ├── AdminSubjectsController.cs
+│       │   ├── AdminTutorsController.cs
+│       │   ├── ApiAvailabilityController.cs
+│       │   ├── ApiServicesController.cs
+│       │   ├── DashboardController.cs
+│       │   ├── HomeController.cs
+│       │   ├── ServicesController.cs
+│       │   └── UserDashboardController.cs
+│       ├── Data/
+│       │   ├── ApplicationDbContext.cs
+│       │   └── DbInitializer.cs
+│       ├── Hubs/
+│       │   └── ReservationHub.cs
+│       ├── Migrations/
+│       │   ├── 20260613000000_InitialCreate.cs
+│       │   ├── 20260613000001_AddCatalogManagementFields.cs
+│       │   └── 20260613000002_AddCatalogDescriptions.cs
+│       ├── Models/
+│       │   ├── ApplicationUser.cs
+│       │   ├── Reservation.cs
+│       │   ├── ReservationStatus.cs
+│       │   ├── Service.cs
+│       │   ├── Subject.cs
+│       │   ├── Tutor.cs
+│       │   ├── TutorAvailability.cs
+│       │   └── TutorSubject.cs
+│       ├── Properties/
+│       │   └── launchSettings.json
+│       ├── ViewModels/
+│       │   ├── AccountViewModels.cs
+│       │   ├── AdminViewModels.cs
+│       │   ├── ReservationViewModels.cs
+│       │   └── ServiceViewModels.cs
+│       ├── Views/
+│       │   ├── Account/
+│       │   │   ├── AccessDenied.cshtml
+│       │   │   ├── Login.cshtml
+│       │   │   └── Register.cshtml
+│       │   ├── AdminAvailabilities/
+│       │   │   ├── _Form.cshtml
+│       │   │   ├── Create.cshtml
+│       │   │   ├── Delete.cshtml
+│       │   │   ├── Edit.cshtml
+│       │   │   └── Index.cshtml
+│       │   ├── AdminDashboard/
+│       │   │   ├── Calendar.cshtml
+│       │   │   └── Index.cshtml
+│       │   ├── AdminReservations/
+│       │   │   ├── _EditModal.cshtml
+│       │   │   ├── Create.cshtml
+│       │   │   └── Index.cshtml
+│       │   ├── AdminServices/
+│       │   │   ├── _Form.cshtml
+│       │   │   ├── Create.cshtml
+│       │   │   ├── Delete.cshtml
+│       │   │   ├── Edit.cshtml
+│       │   │   └── Index.cshtml
+│       │   ├── AdminSubjects/
+│       │   │   ├── _Form.cshtml
+│       │   │   ├── Create.cshtml
+│       │   │   ├── Edit.cshtml
+│       │   │   └── Index.cshtml
+│       │   ├── AdminTutors/
+│       │   │   ├── _Form.cshtml
+│       │   │   ├── Create.cshtml
+│       │   │   ├── Edit.cshtml
+│       │   │   └── Index.cshtml
+│       │   ├── Home/
+│       │   │   ├── Index.cshtml
+│       │   │   └── StatusCode.cshtml
+│       │   ├── Services/
+│       │   │   ├── _ServiceDetailsModal.cshtml
+│       │   │   └── Index.cshtml
+│       │   ├── Shared/
+│       │   │   ├── _FlashMessages.cshtml
+│       │   │   ├── _Layout.cshtml
+│       │   │   ├── _LoginPartial.cshtml
+│       │   │   ├── _Sidebar.cshtml
+│       │   │   ├── _ValidationScriptsPartial.cshtml
+│       │   │   └── Error.cshtml
+│       │   ├── UserDashboard/
+│       │   │   ├── Edit.cshtml
+│       │   │   ├── Index.cshtml
+│       │   │   └── Reservations.cshtml
+│       │   ├── _ViewImports.cshtml
+│       │   └── _ViewStart.cshtml
+│       ├── wwwroot/
+│       │   ├── css/
+│       │   │   └── site.css
+│       │   ├── img/
+│       │   │   └── tutors/
+│       │   │       ├── agnieszka.svg
+│       │   │       ├── anna.svg
+│       │   │       ├── default.svg
+│       │   │       ├── ewa.svg
+│       │   │       ├── katarzyna.svg
+│       │   │       ├── marta.svg
+│       │   │       ├── michal.svg
+│       │   │       ├── monika.svg
+│       │   │       ├── pawel.svg
+│       │   │       ├── piotr.svg
+│       │   │       ├── thomas.svg
+│       │   │       └── tomasz.svg
+│       │   └── js/
+│       │       ├── realtime.js
+│       │       └── site.js
+│       ├── appsettings.Development.json
+│       ├── appsettings.json
+│       ├── Program.cs
+│       └── TutorBooking.Mvc.csproj
+├── .gitignore
+├── PROJECT_STRUCTURE.txt
+├── README_URUCHOMIENIE.md
+├── SPEC-1-platforma-rezerwacji-korepetycji-online.md
+└── TutorBooking.SemesterProject.sln

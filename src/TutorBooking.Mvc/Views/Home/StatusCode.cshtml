@@ -1,0 +1,10 @@
+@{
+    ViewData["Title"] = "Nie znaleziono strony";
+    var code = ViewBag.Code ?? 404;
+}
+<section class="content-card narrow center">
+    <p class="eyebrow">Błąd @code</p>
+    <h1>Nie znaleziono żądanej strony</h1>
+    <p>Sprawdź adres URL albo wróć do strony głównej.</p>
+    <a class="btn-primary" href="/Home">Strona główna</a>
+</section>

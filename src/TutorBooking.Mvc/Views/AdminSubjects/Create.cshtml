@@ -1,0 +1,12 @@
+@model AdminSubjectFormViewModel
+@{
+    ViewData["Title"] = "Dodaj przedmiot";
+}
+<section class="content-card narrow">
+    <p class="eyebrow">Administrator</p>
+    <h1>Dodaj przedmiot</h1>
+    <partial name="_Form" model="Model" />
+</section>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

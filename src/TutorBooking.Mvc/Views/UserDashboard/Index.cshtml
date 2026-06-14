@@ -1,0 +1,49 @@
+@model UserDashboardViewModel
+@{
+    ViewData["Title"] = "Panel użytkownika";
+    string StatusText(ReservationStatus status) => status switch
+    {
+        ReservationStatus.Pending => "Oczekująca",
+        ReservationStatus.Approved => "Zatwierdzona",
+        ReservationStatus.Rejected => "Odrzucona",
+        ReservationStatus.Cancelled => "Anulowana",
+        _ => status.ToString()
+    };
+}
+<section class="content-card">
+    <p class="eyebrow">Panel użytkownika</p>
+    <h1>Cześć, @Model.UserFullName</h1>
+
+    <div class="stat-grid">
+        <div class="stat-card"><strong>@Model.ActiveReservations</strong><span>aktywne</span></div>
+        <div class="stat-card"><strong>@Model.PendingReservations</strong><span>oczekujące</span></div>
+        <div class="stat-card"><strong>@Model.ApprovedReservations</strong><span>zatwierdzone</span></div>
+    </div>
+
+    <div class="section-header inline dashboard-lower">
+        <h2>Najbliższe rezerwacje</h2>
+        <a class="btn-secondary" asp-action="Reservations">Wszystkie rezerwacje</a>
+    </div>
+
+    @if (!Model.Upcoming.Any())
+    {
+        <p class="empty-state">Nie masz najbliższych rezerwacji.</p>
+        <a class="btn-primary" href="/Services">Zarezerwuj zajęcia</a>
+    }
+    else
+    {
+        <div class="reservation-list">
+            @foreach (var item in Model.Upcoming)
+            {
+                <article class="reservation-row">
+                    <div>
+                        <strong>@item.ServiceName</strong>
+                        <span>@item.SubjectName • @item.TutorName</span>
+                    </div>
+                    <div>@item.StartAt.ToString("dd.MM.yyyy HH:mm")</div>
+                    <span class="status status-@item.Status.ToString().ToLower()">@StatusText(item.Status)</span>
+                </article>
+            }
+        </div>
+    }
+</section>

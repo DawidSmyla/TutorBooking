@@ -1,0 +1,52 @@
+@model Service
+<div class="modal-service">
+    <div class="modal-service-header">
+        <img src="@Model.Tutor.PhotoUrl" alt="@Model.Tutor.FullName" />
+        <div>
+            <span class="badge">@Model.Subject.Name</span>
+            <h2>@Model.Name</h2>
+            <p class="muted">@Model.Tutor.FullName • @Model.DurationMinutes min • @Model.Price.ToString("0.00") zł</p>
+        </div>
+    </div>
+
+    <div class="modal-description-block">
+        <strong>O korepetytorze</strong>
+        <p>@Model.Tutor.Bio</p>
+    </div>
+
+    <div class="modal-description-block">
+        <strong>O zajęciach</strong>
+        <p>@Model.Description</p>
+    </div>
+
+    @if (User.Identity?.IsAuthenticated == true && User.IsInRole("User"))
+    {
+        <form asp-controller="Services" asp-action="CreateReservation" method="post" class="form booking-form" data-validate>
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="ServiceId" value="@Model.Id" />
+
+            <label for="slotDate">Wybór daty</label>
+            <input id="slotDate" class="js-slot-date" type="date" min="@DateTime.Now.ToString("yyyy-MM-dd")" />
+
+            <label class="slot-heading">Najbliższe wolne terminy</label>
+            <div class="slot-list js-slots" data-url="@Url.Action("AvailableSlots", "Services", new { serviceId = Model.Id })" data-page-size="5">
+                <p class="muted">Ładowanie dostępnych terminów...</p>
+            </div>
+
+            <label for="Notes">Notatka do rezerwacji</label>
+            <textarea id="Notes" name="Notes" maxlength="500" placeholder="Np. cel zajęć, dział do powtórki"></textarea>
+            <button class="btn-primary full" type="submit">Zarezerwuj wybrany termin</button>
+        </form>
+    }
+    else if (User.Identity?.IsAuthenticated == true)
+    {
+        <p class="muted">Administrator może przeglądać szczegóły, ale rezerwacje tworzy konto użytkownika.</p>
+    }
+    else
+    {
+        <div class="modal-actions">
+            <a class="btn-primary" asp-controller="Account" asp-action="Login">Zaloguj się, aby zarezerwować</a>
+            <a class="btn-secondary" asp-controller="Account" asp-action="Register">Załóż konto</a>
+        </div>
+    }
+</div>

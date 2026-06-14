@@ -1,0 +1,98 @@
+@model List<Service>
+@{
+    ViewData["Title"] = "Usługi administratora";
+    var subjects = ViewBag.Subjects as List<Subject> ?? new();
+    var tutors = ViewBag.Tutors as List<Tutor> ?? new();
+    int? selectedSubjectId = ViewBag.SubjectId as int?;
+    int? selectedTutorId = ViewBag.TutorId as int?;
+    string? selectedActive = ViewBag.Active as string;
+}
+<section class="content-card">
+    <div class="section-header inline">
+        <div>
+            <p class="eyebrow">Administrator</p>
+            <h1>Zarządzanie usługami</h1>
+        </div>
+        <a class="btn-primary" asp-action="Create">Dodaj usługę</a>
+    </div>
+
+    <form method="get" class="filters filters-three" data-auto-filter>
+        <select name="subjectId">
+            <option value="">Wszystkie przedmioty</option>
+            @foreach (var subject in subjects)
+            {
+                <option value="@subject.Id" selected="@(selectedSubjectId == subject.Id)">@subject.Name</option>
+            }
+        </select>
+        <select name="tutorId">
+            <option value="">Wszyscy korepetytorzy</option>
+            @foreach (var tutor in tutors)
+            {
+                <option value="@tutor.Id" selected="@(selectedTutorId == tutor.Id)">@tutor.FullName</option>
+            }
+        </select>
+        <select name="active">
+            <option value="">Aktywna: wszystkie</option>
+            <option value="true" selected="@(selectedActive == "true")">Aktywna: tak</option>
+            <option value="false" selected="@(selectedActive == "false")">Aktywna: nie</option>
+        </select>
+    </form>
+
+    <div data-filter-results>
+        @if (!Model.Any())
+        {
+            <p class="empty-state">Brak usług dla wybranych filtrów.</p>
+        }
+        else
+        {
+            <div class="responsive-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nazwa</th>
+                            <th>Przedmiot</th>
+                            <th>Korepetytor</th>
+                            <th>Cena</th>
+                            <th>Czas</th>
+                            <th>Aktywna</th>
+                            <th class="actions-header">Akcje</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in Model)
+                        {
+                            var blocked = s.Subject.IsHidden || s.Tutor.IsHidden || !s.Tutor.IsActive;
+                            <tr class="@(!s.IsActive ? "row-muted" : "")">
+                                <td>@s.Name</td>
+                                <td>@s.Subject.Name @(s.Subject.IsHidden ? "(ukryty)" : "")</td>
+                                <td>@s.Tutor.FullName @(s.Tutor.IsHidden ? "(ukryty)" : "")</td>
+                                <td>@s.Price.ToString("0.00") zł</td>
+                                <td>@s.DurationMinutes min</td>
+                                <td>
+                                    @(s.IsActive ? "Tak" : "Nie")
+                                    @if (blocked)
+                                    {
+                                        <span class="hint" title="Nie można oznaczyć wpisu jako aktywny, ponieważ korepetytor i/lub przedmiot ma status Ukryty.">?</span>
+                                    }
+                                </td>
+                                <td class="actions-cell">
+                                    <div class="table-actions">
+                                        <div class="inline-actions">
+                                            <a class="btn-secondary" asp-action="Edit" asp-route-id="@s.Id">Edytuj</a>
+                                            <a class="btn-danger" asp-action="Delete" asp-route-id="@s.Id">Usuń</a>
+                                        </div>
+                                        <button class="action-menu-toggle" type="button" data-action-menu-toggle aria-label="Pokaż akcje">⋮</button>
+                                        <div class="action-menu">
+                                            <a asp-action="Edit" asp-route-id="@s.Id">Edytuj</a>
+                                            <a class="danger" asp-action="Delete" asp-route-id="@s.Id">Usuń</a>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>

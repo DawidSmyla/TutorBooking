@@ -1,0 +1,141 @@
+@model List<TutorAvailability>
+@{
+    ViewData["Title"] = "Terminy";
+    var view = ViewBag.View as string ?? "list";
+    var weekStart = ViewBag.WeekStart is DateTime d ? d : DateTime.Today;
+    var calendarMode = ViewBag.CalendarMode as string ?? "workweek";
+    var step = calendarMode == "day" ? 1 : 7;
+    var prev = weekStart.AddDays(-step).ToString("yyyy-MM-dd");
+    var next = weekStart.AddDays(step).ToString("yyyy-MM-dd");
+    var subjectItems = ViewBag.Subjects as List<SelectListItem> ?? new();
+    var tutorItems = ViewBag.Tutors as List<SelectListItem> ?? new();
+    string? selectedSubjectId = ViewBag.SubjectId?.ToString();
+    string? selectedTutorId = ViewBag.TutorId?.ToString();
+    string? dateFrom = ViewBag.DateFrom as string;
+    string? dateTo = ViewBag.DateTo as string;
+}
+<section class="content-card" data-terms-page>
+    <div class="section-header inline">
+        <div>
+            <p class="eyebrow">Administrator</p>
+            <h1>Terminy</h1>
+        </div>
+        <div class="button-row no-wrap">
+            <div class="segmented-switch">
+                <a class="@(view == "list" ? "active" : "")" asp-action="Index" asp-route-view="list" asp-route-subjectId="@selectedSubjectId" asp-route-tutorId="@selectedTutorId" asp-route-dateFrom="@dateFrom" asp-route-dateTo="@dateTo">Lista</a>
+                <a class="@(view == "calendar" ? "active js-calendar-mode" : "js-calendar-mode")" asp-action="Index" asp-route-view="calendar" asp-route-weekStart="@weekStart.ToString("yyyy-MM-dd")" asp-route-calendarMode="@calendarMode" asp-route-subjectId="@selectedSubjectId" asp-route-tutorId="@selectedTutorId" asp-route-dateFrom="@dateFrom" asp-route-dateTo="@dateTo">Kalendarz</a>
+            </div>
+            <a class="btn-primary" asp-action="Create">Dodaj termin</a>
+        </div>
+    </div>
+
+    <form method="get" class="filters terms-filters" data-auto-filter>
+        <input type="hidden" name="view" value="@view" />
+        <input type="hidden" name="weekStart" value="@weekStart.ToString("yyyy-MM-dd")" />
+        @if (view == "list")
+        {
+            <select name="subjectId" asp-items="subjectItems">
+                <option value="">Wszystkie przedmioty</option>
+            </select>
+            <select name="tutorId" asp-items="tutorItems">
+                <option value="">Wszyscy korepetytorzy</option>
+            </select>
+            <input type="date" name="dateFrom" value="@dateFrom" aria-label="Termin od" />
+            <input type="date" name="dateTo" value="@dateTo" aria-label="Termin do" />
+        }
+        else
+        {
+            <select name="tutorId" asp-items="tutorItems">
+                <option value="">Wszyscy korepetytorzy</option>
+            </select>
+            <select name="subjectId" asp-items="subjectItems">
+                <option value="">Wszystkie przedmioty</option>
+            </select>
+            <select name="calendarMode" aria-label="Widok kalendarza">
+                <option value="workweek" selected="@(calendarMode == "workweek" ? "selected" : null)">Tydzień roboczy</option>
+                <option value="week" selected="@(calendarMode == "week" ? "selected" : null)">Tydzień</option>
+                <option value="weekend" selected="@(calendarMode == "weekend" ? "selected" : null)">Weekend</option>
+                <option value="day" selected="@(calendarMode == "day" ? "selected" : null)">Dzień</option>
+            </select>
+        }
+    </form>
+
+    @if (view == "calendar")
+    {
+        <div class="calendar-toolbar">
+            <a class="btn-secondary" asp-action="Index" asp-route-view="calendar" asp-route-calendarMode="@calendarMode" asp-route-weekStart="@prev" asp-route-tutorId="@selectedTutorId" asp-route-subjectId="@selectedSubjectId" data-calendar-week="@prev">←</a>
+            <strong>
+                @if (calendarMode == "day")
+                {
+                    @weekStart.ToString("dd.MM.yyyy")
+                }
+                else if (calendarMode == "weekend")
+                {
+                    @weekStart.AddDays(5).ToString("dd.MM.yyyy") <text>–</text> @weekStart.AddDays(6).ToString("dd.MM.yyyy")
+                }
+                else if (calendarMode == "week")
+                {
+                    @weekStart.ToString("dd.MM.yyyy") <text>–</text> @weekStart.AddDays(6).ToString("dd.MM.yyyy")
+                }
+                else
+                {
+                    @weekStart.ToString("dd.MM.yyyy") <text>–</text> @weekStart.AddDays(4).ToString("dd.MM.yyyy")
+                }
+            </strong>
+            <a class="btn-secondary" asp-action="Index" asp-route-view="calendar" asp-route-calendarMode="@calendarMode" asp-route-weekStart="@next" asp-route-tutorId="@selectedTutorId" asp-route-subjectId="@selectedSubjectId" data-calendar-week="@next">→</a>
+        </div>
+        <div class="week-calendar" data-calendar-url="/api/admin/calendar?weekStart=@weekStart.ToString("yyyy-MM-dd")&tutorId=@selectedTutorId&subjectId=@selectedSubjectId&calendarMode=@calendarMode" data-current-week="@weekStart.ToString("yyyy-MM-dd")" data-calendar-mode="@calendarMode">
+            <p class="muted">Ładowanie kalendarza...</p>
+        </div>
+    }
+    else if (!Model.Any())
+    {
+        <p class="empty-state">Nie ma żadnych terminów do wyświetlenia.</p>
+    }
+    else
+    {
+        <div class="responsive-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Usługa</th>
+                        <th>Termin</th>
+                        <th>Status</th>
+                        <th class="actions-header">Akcje</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model)
+                    {
+                        <tr class="@(!a.IsActive ? "row-muted" : "")">
+                            <td>@a.Service.Subject.Name — @a.Service.Tutor.FullName<br /><span class="muted">@a.Service.Name</span></td>
+                            <td>@a.StartAt.ToString("dd.MM.yyyy HH:mm")–@a.EndAt.ToString("HH:mm")</td>
+                            <td>@(!a.IsActive ? "Nieaktywny" : a.IsBooked ? "Zarezerwowany" : "Wolny")</td>
+                            <td class="actions-cell">
+                                <div class="table-actions">
+                                    <div class="inline-actions">
+                                        @if (a.IsActive && !a.IsBooked)
+                                        {
+                                            <a class="btn-primary" href="/Admin/Reservations/Create?serviceId=@a.ServiceId&availabilityId=@a.Id">Zarezerwuj</a>
+                                        }
+                                        <a class="btn-secondary" asp-action="Edit" asp-route-id="@a.Id">Edytuj</a>
+                                        <a class="btn-danger" asp-action="Delete" asp-route-id="@a.Id">Usuń</a>
+                                    </div>
+                                    <button class="action-menu-toggle" type="button" data-action-menu-toggle aria-label="Pokaż akcje">⋮</button>
+                                    <div class="action-menu">
+                                        @if (a.IsActive && !a.IsBooked)
+                                        {
+                                            <a href="/Admin/Reservations/Create?serviceId=@a.ServiceId&availabilityId=@a.Id">Zarezerwuj</a>
+                                        }
+                                        <a asp-action="Edit" asp-route-id="@a.Id">Edytuj</a>
+                                        <a class="danger" asp-action="Delete" asp-route-id="@a.Id">Usuń</a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

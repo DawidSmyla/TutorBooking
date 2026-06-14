@@ -1,0 +1,29 @@
+@{
+    var panelText = User.IsInRole("Admin") ? "Panel administratora" : "Panel użytkownika";
+}
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <nav class="auth-nav">
+        <a class="nav-pill panel-pill" asp-controller="Dashboard" asp-action="Index"><span class="desktop-label">@panelText</span><span class="mobile-label" aria-hidden="true">⌂</span></a>
+        <span class="user-chip">@User.Identity.Name</span>
+        <div class="logout-menu">
+            <form asp-controller="Account" asp-action="Logout" method="post" class="inline-form" id="logout-form">
+                <button class="nav-pill nav-pill-danger logout-pill" type="button" data-logout-toggle><span class="desktop-label">Wyloguj</span><span class="mobile-label" aria-hidden="true">⎋</span></button>
+                <div class="logout-popover" data-logout-popover>
+                    <p>Czy na pewno chcesz się wylogować?</p>
+                    <div class="button-row">
+                        <button class="btn-danger" type="submit">Tak</button>
+                        <button class="btn-secondary" type="button" data-logout-close>Nie</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </nav>
+}
+else
+{
+    <nav class="auth-nav">
+        <a class="nav-pill" asp-controller="Account" asp-action="Login">Logowanie</a>
+        <a class="nav-pill nav-pill-primary" asp-controller="Account" asp-action="Register">Załóż konto</a>
+    </nav>
+}

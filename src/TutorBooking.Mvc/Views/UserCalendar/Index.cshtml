@@ -1,0 +1,74 @@
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@model UserCalendarViewModel
+@{
+    ViewData["Title"] = "Kalendarz";
+    var calendarMode = Model.CalendarMode ?? "workweek";
+    var weekStart = Model.WeekStart;
+    var step = calendarMode == "day" ? 1 : 7;
+    var prev = weekStart.AddDays(-step).ToString("yyyy-MM-dd");
+    var next = weekStart.AddDays(step).ToString("yyyy-MM-dd");
+    string? selectedSubjectId = Model.SubjectId?.ToString();
+    string? selectedTutorId = Model.TutorId?.ToString();
+}
+
+<section class="content-card user-calendar-card">
+    <div class="section-header inline">
+        <div>
+            <p class="eyebrow">Kalendarz</p>
+            <h1>Kalendarz terminów</h1>
+        </div>
+        <p class="muted calendar-legend">
+            <span class="legend-dot available"></span> wolny
+            <span class="legend-dot mine"></span> mój termin
+            <span class="legend-dot unavailable"></span> niedostępny
+        </p>
+    </div>
+
+    <form method="get" class="filters terms-filters" data-auto-filter>
+        <input type="hidden" name="weekStart" value="@weekStart.ToString("yyyy-MM-dd")" />
+        <select name="tutorId" asp-items="Model.Tutors">
+            <option value="">Wszyscy korepetytorzy</option>
+        </select>
+        <select name="subjectId" asp-items="Model.Subjects">
+            <option value="">Wszystkie przedmioty</option>
+        </select>
+        <select name="calendarMode" aria-label="Widok kalendarza">
+            <option value="workweek" selected="@(calendarMode == "workweek" ? "selected" : null)">Tydzień roboczy</option>
+            <option value="week" selected="@(calendarMode == "week" ? "selected" : null)">Tydzień</option>
+            <option value="weekend" selected="@(calendarMode == "weekend" ? "selected" : null)">Weekend</option>
+            <option value="day" selected="@(calendarMode == "day" ? "selected" : null)">Dzień</option>
+        </select>
+    </form>
+
+    <div class="calendar-toolbar">
+        <a class="btn-secondary" asp-action="Index" asp-route-calendarMode="@calendarMode" asp-route-weekStart="@prev" asp-route-tutorId="@selectedTutorId" asp-route-subjectId="@selectedSubjectId" data-calendar-week="@prev">←</a>
+        <strong>
+            @if (calendarMode == "day")
+            {
+                @weekStart.ToString("dd.MM.yyyy")
+            }
+            else if (calendarMode == "weekend")
+            {
+                @weekStart.AddDays(5).ToString("dd.MM.yyyy") <text>–</text> @weekStart.AddDays(6).ToString("dd.MM.yyyy")
+            }
+            else if (calendarMode == "week")
+            {
+                @weekStart.ToString("dd.MM.yyyy") <text>–</text> @weekStart.AddDays(6).ToString("dd.MM.yyyy")
+            }
+            else
+            {
+                @weekStart.ToString("dd.MM.yyyy") <text>–</text> @weekStart.AddDays(4).ToString("dd.MM.yyyy")
+            }
+        </strong>
+        <a class="btn-secondary" asp-action="Index" asp-route-calendarMode="@calendarMode" asp-route-weekStart="@next" asp-route-tutorId="@selectedTutorId" asp-route-subjectId="@selectedSubjectId" data-calendar-week="@next">→</a>
+    </div>
+
+    <input type="hidden" name="__RequestVerificationToken" value="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
+    <div class="week-calendar user-week-calendar"
+         data-calendar-url="/UserCalendar/Events?weekStart=@weekStart.ToString("yyyy-MM-dd")&tutorId=@selectedTutorId&subjectId=@selectedSubjectId&calendarMode=@calendarMode"
+         data-current-week="@weekStart.ToString("yyyy-MM-dd")"
+         data-calendar-mode="@calendarMode"
+         data-user-calendar="true">
+        <p class="muted">Ładowanie kalendarza...</p>
+    </div>
+</section>

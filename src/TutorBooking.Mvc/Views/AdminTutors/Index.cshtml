@@ -1,0 +1,65 @@
+@model List<Tutor>
+@{
+    ViewData["Title"] = "Korepetytorzy";
+}
+<section class="content-card">
+    <div class="section-header inline">
+        <div>
+            <p class="eyebrow">Administrator</p>
+            <h1>Korepetytorzy</h1>
+        </div>
+        <a class="btn-primary" asp-action="Create">Dodaj korepetytora</a>
+    </div>
+
+    <div class="responsive-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Kolejność</th>
+                    <th>Zdjęcie</th>
+                    <th>Imię i nazwisko</th>
+                    <th>Przedmioty</th>
+                    <th>Stawka</th>
+                    <th>Status</th>
+                    <th class="actions-header">Akcje</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (var i = 0; i < Model.Count; i++)
+                {
+                    var t = Model[i];
+                    <tr class="@(t.IsHidden ? "row-muted" : "")">
+                        <td>
+                            <div class="order-controls">
+                                <form asp-action="Move" asp-route-id="@t.Id" method="post">
+                                    <input type="hidden" name="direction" value="up" />
+                                    <button class="icon-button" type="submit" title="Przesuń wyżej" disabled="@(i == 0)">▲</button>
+                                </form>
+                                <form asp-action="Move" asp-route-id="@t.Id" method="post">
+                                    <input type="hidden" name="direction" value="down" />
+                                    <button class="icon-button" type="submit" title="Przesuń niżej" disabled="@(i == Model.Count - 1)">▼</button>
+                                </form>
+                            </div>
+                        </td>
+                        <td><img class="table-avatar" src="@t.PhotoUrl" alt="@t.FullName" /></td>
+                        <td>@t.FullName<br /><span class="muted">@t.Email</span></td>
+                        <td>@string.Join(", ", t.TutorSubjects.Where(ts => !ts.Subject.IsHidden).Select(ts => ts.Subject.Name))</td>
+                        <td>@t.HourlyRate.ToString("0.00") zł</td>
+                        <td><span class="status @(t.IsHidden ? "status-cancelled" : "status-approved")">@(t.IsHidden ? "Ukryty" : "Widoczny")</span></td>
+                        <td class="actions-cell">
+                            <div class="table-actions">
+                                <div class="inline-actions">
+                                    <a class="btn-secondary" asp-action="Edit" asp-route-id="@t.Id">Edytuj</a>
+                                </div>
+                                <button class="action-menu-toggle" type="button" data-action-menu-toggle aria-label="Pokaż akcje">⋮</button>
+                                <div class="action-menu">
+                                    <a asp-action="Edit" asp-route-id="@t.Id">Edytuj</a>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
